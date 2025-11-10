@@ -1,6 +1,137 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("accessForm");
+  const usernameField = document.getElementById("username");
+  const passwordField = document.getElementById("password");
+  const statusMessage = document.getElementById("statusMessage");
+  const modeLabel = document.querySelector(".terminal__mode");
+  const terminalChrome = document.querySelector(".terminal__chrome");
+  const terminalSection = document.querySelector(".terminal");
+  const loginView = document.getElementById("loginView");
+  const portalView = document.getElementById("profileView");
+  const logoutBtn = document.getElementById("logoutBtn");
   const yearElement = document.getElementById("currentYear");
+  const rootStyle = document.documentElement.style;
+  let cachedPortalOffset = 0;
+
   if (yearElement) {
     yearElement.textContent = new Date().getFullYear().toString();
+  }
+
+  const credentials = [
+    {
+      username: "gundula_glowka",
+      password: "1q2w3e",
+      label: "Partner link established.",
+      detail: "Gundula, campaign access is ready."
+    },
+    {
+      username: "noahm",
+      password: "12345",
+      label: "Marketing link established.",
+      detail: "Portfolio streams are ready for review."
+    }
+  ];
+
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const username = usernameField?.value.trim().toLowerCase();
+    const password = passwordField?.value.trim();
+
+    if (!username || !password) {
+      setStatus("Please enter both username and password.", "is-warning");
+      return;
+    }
+
+    const match = credentials.find(
+      (entry) => entry.username === username && entry.password === password
+    );
+
+    if (!match) {
+      setStatus("Signal rejected. Contact Noah for updated clearance.", "is-error");
+      resetToLock({ setFocus: true });
+      return;
+    }
+
+    setStatus(`${match.label} ${match.detail}`, "is-success");
+    updateMode("status: connected", true);
+    terminalChrome?.classList.add("is-online");
+    revealPortal();
+    form.reset();
+  });
+
+  logoutBtn?.addEventListener("click", () => {
+    resetToLock({ clearStatus: true, setFocus: true });
+    form?.reset();
+  });
+
+  function updateMode(text, isOnline = false) {
+    if (modeLabel) {
+      modeLabel.textContent = text;
+      modeLabel.classList.toggle("is-online", isOnline);
+    }
+  }
+
+  function setStatus(message, stateClass) {
+    if (!statusMessage) {
+      return;
+    }
+    statusMessage.textContent = message;
+    statusMessage.classList.remove("is-success", "is-warning", "is-error");
+    if (stateClass) {
+      statusMessage.classList.add(stateClass);
+    }
+  }
+
+  function revealPortal() {
+    syncPortalOffset();
+    portalView?.removeAttribute("hidden");
+    portalView?.setAttribute("aria-hidden", "false");
+    loginView?.setAttribute("aria-hidden", "true");
+    loginView?.setAttribute("hidden", "");
+    document.body.classList.add("is-connected");
+    window.requestAnimationFrame(() => {
+      portalView?.focus();
+    });
+  }
+
+  function resetToLock({ clearStatus = false, setFocus = false } = {}) {
+    document.body.classList.remove("is-connected");
+    terminalChrome?.classList.remove("is-online");
+    updateMode("status: locked", false);
+    portalView?.setAttribute("hidden", "true");
+    portalView?.setAttribute("aria-hidden", "true");
+    loginView?.removeAttribute("hidden");
+    loginView?.removeAttribute("aria-hidden");
+    window.requestAnimationFrame(syncPortalOffset);
+    if (clearStatus) {
+      setStatus("", null);
+    }
+    if (setFocus) {
+      usernameField?.focus();
+    }
+  }
+
+  resetToLock({ clearStatus: true });
+  usernameField?.focus();
+  window.requestAnimationFrame(syncPortalOffset);
+
+  window.addEventListener("resize", () => {
+    if (loginView?.hasAttribute("hidden")) {
+      rootStyle.setProperty("--portal-offset", `${cachedPortalOffset}px`);
+      return;
+    }
+    syncPortalOffset();
+  });
+
+  function syncPortalOffset() {
+    if (!loginView || !terminalSection) {
+      return;
+    }
+    const loginRect = loginView.getBoundingClientRect();
+    const terminalRect = terminalSection.getBoundingClientRect();
+    const offset = Math.max(0, terminalRect.top - loginRect.top);
+    cachedPortalOffset = offset;
+    rootStyle.setProperty("--portal-offset", `${offset}px`);
   }
 });
