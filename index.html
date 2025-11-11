@@ -3,16 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Noah Mueller | Mainframe Redirect</title>
-  <meta http-equiv="refresh" content="0; url=Mainframe/mainframe-landing/index.html">
-  <link rel="canonical" href="Mainframe/mainframe-landing/index.html">
-  <script>
-    window.location.replace("Mainframe/mainframe-landing/index.html");
-  </script>
+  <title>Noah Müller | Mainframe Portal</title>
+  <link rel="stylesheet" href="Mainframe/mainframe-landing/styles.css">
 </head>
 <body>
-  <noscript>
-    <p>Redirecting to the <a href="Mainframe/mainframe-landing/index.html">Mainframe landing page</a>…</p>
-  </noscript>
+  <div class="login-view" id="loginView">
+    <header class="hero">
+      <p class="eyebrow">Noah Müller · Mainframe</p>
+      <h1>Access to Noah Müller.</h1>
+      <p class="lead">
+        Present the latest credentials to unlock campaign breakdowns, prototypes, and partnership details.
+      </p>
+    </header>
+
+    <section class="terminal" aria-labelledby="terminalTitle">
+      <div class="terminal__glow"></div>
+      <div class="terminal__chrome">
+        <div class="terminal__header">
+          <span class="status-light status-light--pink"></span>
+          <span class="status-light status-light--gold"></span>
+          <span class="status-light status-light--cyan"></span>
+          <span class="terminal__title" id="terminalTitle">Marketing Lock-In</span>
+          <span class="terminal__mode">status: locked</span>
+        </div>
+
+        <form id="accessForm" class="access-form" autocomplete="off" novalidate>
+          <label class="field">
+            <span>Handle</span>
+            <input id="username" name="username" type="text" placeholder="e.g. NoahM" required>
+          </label>
+          <label class="field">
+            <span>Passphrase</span>
+            <input id="password" name="password" type="password" placeholder="Enter cipher" required>
+          </label>
+          <button type="submit" class="button button--primary">Initiate link</button>
+        </form>
+
+        <div id="statusMessage" class="status" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <main class="portal" id="profileView" aria-labelledby="portalTitle" hidden tabindex="-1">
+    <header class="portal__intro">
+      <p class="portal__eyebrow">Access Granted</p>
+      <h2 id="portalTitle">Marketing portfolio unlocked.</h2>
+      <p class="portal__lead" id="portalGreeting">
+        The Marketing portfolio has been successfully unlocked for you.
+      </p>
+      <div class="portal__actions">
+        <a class="button button--primary" href="Mainframe/Marketingportfolioweb/index.html" target="_blank" rel="noopener">Open marketing portfolio</a>
+        <button class="button button--ghost" type="button" id="logoutBtn">Lock session</button>
+      </div>
+    </header>
+    <footer class="portal__footer">
+      <p>&copy; <span id="currentYear"></span> Noah Müller · Future-friendly campaigns with heart.</p>
+      <div class="portal__links">
+        <a href="mailto:hello@noah-mueller.org">Email</a>
+        <a href="https://www.linkedin.com/in/noah-muller" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://cal.com/noahmuller" target="_blank" rel="noopener">Book a call</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="Mainframe/mainframe-landing/app.js" defer></script>
 </body>
 </html>
