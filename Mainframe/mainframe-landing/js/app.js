@@ -8,10 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const terminalSection = document.querySelector(".terminal");
   const loginView = document.getElementById("loginView");
   const portalView = document.getElementById("profileView");
+  const portalGreeting = document.getElementById("portalGreeting");
   const logoutBtn = document.getElementById("logoutBtn");
   const yearElement = document.getElementById("currentYear");
   const rootStyle = document.documentElement.style;
   let cachedPortalOffset = 0;
+  const defaultGreeting =
+    "The Marketing portfolio has been successfully unlocked for you.";
 
   if (yearElement) {
     yearElement.textContent = new Date().getFullYear().toString();
@@ -37,7 +40,8 @@ document.addEventListener("DOMContentLoaded", () => {
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const username = usernameField?.value.trim().toLowerCase();
+    const typedHandle = usernameField?.value.trim();
+    const username = typedHandle?.toLowerCase();
     const password = passwordField?.value.trim();
 
     if (!username || !password) {
@@ -55,9 +59,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const displayName = resolveDisplayName(match);
+    const displayName = resolveDisplayName(match, typedHandle);
     const welcome = displayName ? `Welcome, ${displayName}. ` : "";
     setStatus(`${match.label} ${welcome}${match.detail}`, "is-success");
+    updatePortalGreeting(displayName);
     updateMode("status: connected", true);
     terminalChrome?.classList.add("is-online");
     revealPortal();
@@ -87,20 +92,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function resolveDisplayName(entry) {
-    if (entry?.realName) {
-      return entry.realName;
+  function resolveDisplayName(entry, typedHandle) {
+    if (typedHandle) {
+      return typedHandle;
     }
-    if (!entry?.username) {
-      return "";
+    return entry?.username ?? "";
+  }
+
+  function updatePortalGreeting(displayName) {
+    if (!portalGreeting) {
+      return;
     }
-    return entry.username
-      .split(/[_\-.]/)
-      .map((segment) =>
-        segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : ""
-      )
-      .join(" ")
-      .trim();
+    const prefix = displayName ? `Welcome, ${displayName}. ` : "";
+    portalGreeting.textContent = `${prefix}${defaultGreeting}`;
   }
 
   function revealPortal() {
