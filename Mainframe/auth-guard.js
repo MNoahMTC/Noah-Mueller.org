@@ -1,5 +1,16 @@
 (() => {
   const AUTH_KEY = "mainframeAuth";
+  const OPEN_PATH_PATTERNS = [/CampusKinowebnew/i];
+
+  const isOpenPath = () => {
+    const path = window.location.pathname;
+    return OPEN_PATH_PATTERNS.some((pattern) => pattern.test(path));
+  };
+
+  if (isOpenPath()) {
+    return;
+  }
+
   try {
     if (sessionStorage.getItem(AUTH_KEY) === "granted") {
       return;
