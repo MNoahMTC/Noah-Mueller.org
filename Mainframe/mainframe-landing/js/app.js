@@ -22,13 +22,15 @@ document.addEventListener("DOMContentLoaded", () => {
       username: "gundula_glowka",
       password: "1q2w3e",
       label: "Partner link established.",
-      detail: "Gundula, campaign access is ready."
+      detail: "Campaign access is ready.",
+      realName: "Gundula Glowka"
     },
     {
       username: "noahm",
       password: "12345",
       label: "Marketing link established.",
-      detail: "Portfolio streams are ready for review."
+      detail: "Portfolio streams are ready for review.",
+      realName: "Noah Müller"
     }
   ];
 
@@ -53,7 +55,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    setStatus(`${match.label} ${match.detail}`, "is-success");
+    const displayName = resolveDisplayName(match);
+    const welcome = displayName ? `Welcome, ${displayName}. ` : "";
+    setStatus(`${match.label} ${welcome}${match.detail}`, "is-success");
     updateMode("status: connected", true);
     terminalChrome?.classList.add("is-online");
     revealPortal();
@@ -81,6 +85,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (stateClass) {
       statusMessage.classList.add(stateClass);
     }
+  }
+
+  function resolveDisplayName(entry) {
+    if (entry?.realName) {
+      return entry.realName;
+    }
+    if (!entry?.username) {
+      return "";
+    }
+    return entry.username
+      .split(/[_\-.]/)
+      .map((segment) =>
+        segment ? segment.charAt(0).toUpperCase() + segment.slice(1) : ""
+      )
+      .join(" ")
+      .trim();
   }
 
   function revealPortal() {
