@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const yearElement = document.getElementById("currentYear");
   const rootStyle = document.documentElement.style;
   let cachedPortalOffset = 0;
+  const AUTH_KEY = "mainframeAuth";
   const defaultGreeting =
     "The Marketing portfolio has been successfully unlocked for you.";
 
@@ -65,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updatePortalGreeting(displayName);
     updateMode("status: connected", true);
     terminalChrome?.classList.add("is-online");
+    grantAccessToken();
     revealPortal();
     form.reset();
   });
@@ -123,6 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.remove("is-connected");
     terminalChrome?.classList.remove("is-online");
     updateMode("status: locked", false);
+    revokeAccessToken();
     portalView?.setAttribute("hidden", "true");
     portalView?.setAttribute("aria-hidden", "true");
     loginView?.removeAttribute("hidden");
@@ -157,5 +160,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const offset = Math.max(0, terminalRect.top - loginRect.top);
     cachedPortalOffset = offset;
     rootStyle.setProperty("--portal-offset", `${offset}px`);
+  }
+
+  function grantAccessToken() {
+    try {
+      sessionStorage.setItem(AUTH_KEY, "granted");
+    } catch (error) {
+      console.warn("Unable to persist session token.", error);
+    }
+  }
+
+  function revokeAccessToken() {
+    try {
+      sessionStorage.removeItem(AUTH_KEY);
+    } catch (error) {
+      console.warn("Unable to clear session token.", error);
+    }
   }
 });
