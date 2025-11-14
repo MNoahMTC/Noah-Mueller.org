@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const credentials = [
     {
-      username: "gundula_glowka",
+      username: "gundula-glowka",
       password: "1q2w3e",
       label: "Partner link established.",
       detail: "Campaign access is ready.",
